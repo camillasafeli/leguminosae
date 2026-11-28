@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leguminosae | A família da vagem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<!--
+  COMO EDITAR (só 3 coisas)
+  1. TEXTOS: tudo que está entre [colchetes] é um espaço para você escrever.
+     Selecione o texto com os colchetes e escreva por cima.
+  2. FOTOS: cada caixa cinza mostra o nome de arquivo que ela espera, por exemplo "fotos/02-vagem.jpg".
+     Crie uma pasta chamada "fotos" ao lado deste arquivo e salve sua imagem com ESSE nome.
+     Ao atualizar a página (F5), a foto aparece sozinha. Não precisa mexer em código.
+     Depois, procure o alt="[...]" daquela foto e descreva o que ela mostra (acessibilidade).
+  3. VÁRIAS FOTOS NA MESMA CAIXA (galeria): cada caixa aceita várias fotos. Salve as extras com os
+     nomes -2, -3, -4... (ex.: 02-vagem-2.jpg). Elas aparecem sozinhas, com setas e bolinhas.
+     Escreva o crédito de cada uma em data-legenda="...". Para mais fotos, copie uma linha <img ...>.
+-->
+<style>
+:root{
+  --papel:#f3f3f0;
+  --tinta:#222b25;
+  --musgo:#16241c;
+  --folha:#3f6b4a;
+  --flor:#9c3d7a;
+  --linha:#c9cdc4;
+  --fonte:"Hanken Grotesk","Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4rem}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--fonte);font-size:1.1rem;line-height:1.65}
+img{max-width:100%}
+a{color:var(--flor)}
+:focus-visible{outline:3px solid var(--flor);outline-offset:3px}
+.pular{position:absolute;left:-999px;top:0;background:var(--musgo);color:#fff;padding:.6rem 1rem;z-index:30}
+.pular:focus{left:0}
+h1,h2{font-weight:300;letter-spacing:-.03em;line-height:1;margin:0}
+h1{font-size:clamp(3rem,12vw,9rem)}
+h2{font-size:clamp(2.2rem,6vw,4.4rem)}
+h3{font-size:1.1rem;font-weight:700;margin:0 0 .35rem;line-height:1.3}
+p{margin:0 0 1rem;max-width:62ch}
+.miolo{max-width:1180px;margin:0 auto;padding:0 1.5rem}
+section{padding:5.5rem 0}
+.destaque{font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:300;line-height:1.25;letter-spacing:-.015em;max-width:22ch}
+.nota{font-size:.9rem;color:#4a554d}
+/* Menu */
+header.topo{position:sticky;top:0;z-index:20;background:var(--papel);border-bottom:1px solid var(--linha)}
+.topo nav{max-width:1180px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;gap:1.5rem}
+.topo .marca{font-weight:700;color:var(--tinta);text-decoration:none;flex:none}
+.topo .links{display:flex;gap:1.2rem;overflow-x:auto;margin-left:auto;white-space:nowrap;scrollbar-width:thin}
+.topo .links a{color:var(--tinta);text-decoration:none;font-size:.95rem;padding:.2rem 0;border-bottom:2px solid transparent}
+.topo .links a:hover{border-bottom-color:var(--flor)}
+/* Fotos: se o arquivo não existir, a caixa cinza com o nome aparece */
+.foto{position:relative;overflow-x:auto;overflow-y:hidden;background:#d8dcd3;aspect-ratio:var(--ar,4/3);display:flex;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:thin}
+.foto.gal-js{scrollbar-width:none}
+.foto.gal-js::-webkit-scrollbar{display:none}
+.foto img{position:relative;z-index:1;flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.foto .nome{position:absolute;inset:0;z-index:0;display:grid;place-items:center;font-size:.85rem;color:#4a554d;padding:.5rem;text-align:center}
+.r1{--ar:1/1}.r2{--ar:4/5}.r3{--ar:16/7}
+figure{margin:0}
+figcaption{font-size:.85rem;color:#4a554d;margin-top:.5rem}
+/* Faixas escuras com foto de fundo */
+.banda{position:relative;isolation:isolate;background:var(--musgo);color:#fff;display:flex;padding:2.5rem 0}
+.banda .foto{position:absolute;inset:0;z-index:-2;aspect-ratio:auto;background:var(--musgo)}
+.banda .foto .nome{inset:auto;top:.75rem;right:.75rem;display:block;color:#9fb5a5;padding:0}
+.banda::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,20,14,.35),rgba(10,20,14,.7))}
+.banda .miolo{width:100%}
+.banda-hero{min-height:min(62vh,520px);align-items:flex-end}
+.banda-hero .linha{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;flex-wrap:wrap}
+.banda-hero p{margin:0;max-width:34rem}
+.botao{display:inline-block;border:1px solid #fff;border-radius:999px;padding:.7rem 1.6rem;color:#fff;text-decoration:none;font-weight:700;font-size:.95rem}
+.botao:hover{background:#fff;color:var(--musgo)}
+.banda-citacao{min-height:380px;align-items:center;text-align:center}
+.banda-citacao p{margin:0 auto;max-width:34ch;font-size:clamp(1.4rem,3vw,2.1rem);font-weight:300;line-height:1.3}
+.banda-etapa{min-height:300px;align-items:center;text-align:center}
+.banda-etapa p{margin:0 auto;max-width:40rem;font-size:1.2rem}
+/* Início */
+#inicio{padding:3.5rem 0 2.5rem}
+#inicio h1{animation:entra .9s ease both}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+section.sem-topo{padding-top:0}
+/* Grades */
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.tres .foto{margin-bottom:1.1rem}
+.cabeca{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-bottom:3rem;align-items:start}
+.caixas{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.caixa{border:1px solid #7b857d;padding:2rem}
+.topicos{margin-top:3rem;column-count:1;column-gap:3.5rem}
+.topicos>div{break-inside:avoid;border-top:2px solid var(--tinta);padding:1.4rem 0 .4rem;margin-bottom:2.2rem}
+.topicos>div>h3{font-size:1.3rem;margin:0 0 .9rem}
+.topicos>div>p{max-width:none}
+.cabeca-larga{display:block;column-count:2;column-gap:3.5rem}
+.cabeca-larga h2{column-span:all;margin-bottom:2rem}
+.cabeca-larga p{max-width:none}
+@media (max-width:820px){.cabeca-larga{column-count:1}}
+@media (max-width:820px){.topicos{column-count:1}}
+/* Abas das flores */
+[role=tablist]{display:flex;gap:2rem;flex-wrap:wrap;border-bottom:1px solid var(--linha);margin-bottom:2rem}
+[role=tab]{font:inherit;font-size:1.15rem;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;padding:.6rem 0;color:#4a554d;cursor:pointer;margin-bottom:-1px}
+[role=tab][aria-selected=true]{color:var(--tinta);border-bottom-color:var(--flor)}
+[role=tabpanel][hidden]{display:none}
+/* Etapas da simbiose */
+.etapa-linha{display:flex;justify-content:space-between;gap:1rem;font-weight:700;padding:1.2rem 0}
+.etapa-linha+.banda{margin-bottom:0}
+.etapas{padding:0}
+.etapas .intro{padding:5.5rem 0 3rem}
+/* Curiosidades */
+details{border-bottom:1px solid var(--linha);padding:1.1rem 0}
+details:first-of-type{border-top:1px solid var(--linha)}
+summary{cursor:pointer;font-weight:700;font-size:1.1rem;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-weight:300;font-size:1.6rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:.8rem 0 0}
+/* Mapas */
+.mapa{height:440px;background:#d8dcd3;border:1px solid var(--linha);position:relative;isolation:isolate}
+.mapa-largo{height:520px}
+.mapa .leaflet-popup-content{font-family:var(--fonte);font-size:.95rem}
+@media (max-width:820px){.mapa,.mapa-largo{height:340px}}
+.mapa-aviso{position:absolute;left:.75rem;right:.75rem;bottom:1.9rem;z-index:1000;background:#fff;color:var(--tinta);border-left:5px solid var(--flor);padding:.7rem .9rem;font-size:.9rem;line-height:1.4}
+.foto img.contem{object-fit:contain;background:#f3f3f0}
+.etapa-grade{display:grid;grid-template-columns:1fr 1.1fr;gap:3rem;align-items:center;text-align:left}
+.banda-etapa .etapa-grade p{margin:0;max-width:none}
+.esquema{width:100%;height:auto;border-radius:12px;display:block}
+@media (max-width:820px){.etapa-grade{grid-template-columns:1fr;gap:1.5rem}}
+/* Galeria */
+.foto .nome small{display:block;margin-top:.3rem;font-size:.8rem}
+.gal-barra{display:flex;align-items:center;justify-content:center;gap:.8rem;margin:.6rem 0 .2rem}
+.gal-barra[hidden]{display:none}
+.gal-seta{width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--tinta);background:transparent;color:var(--tinta);font:inherit;font-size:1.5rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 .15rem}
+.gal-seta:hover{background:var(--tinta);color:var(--papel)}
+.gal-pontos{display:flex;gap:.55rem;align-items:center}
+.gal-ponto{width:.9rem;height:.9rem;border-radius:50%;border:2px solid var(--tinta);background:transparent;padding:0;cursor:pointer}
+.gal-ponto[aria-current=true]{background:var(--flor);border-color:var(--flor)}
+
+/* Referências */
+.fim{background:var(--musgo);color:#eef2ec}
+.fim a{color:#cfe3b0}
+.fim h2{color:#fff}
+.fim ul{padding-left:1.1rem;margin:0 0 1.5rem}
+.fim li{margin-bottom:.5rem}
+.rodape{border-top:1px solid #35463b;margin-top:3rem;padding-top:1.5rem;font-size:.9rem}
+@media (max-width:820px){
+  section{padding:3.5rem 0}
+  .duas,.cabeca,.caixas,.tres{grid-template-columns:1fr}
+  .cabeca{gap:1.5rem}
+  .caixa{padding:1.5rem}
+  .topo .marca{font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.foto{scroll-behavior:auto}#inicio h1{animation:none}}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <nav aria-label="Menu principal">
+    <a class="marca" href="#inicio">Leguminosae</a>
+    <div class="links">
+      <a href="#familia">A família</a>
+      <a href="#flores">Flores</a>
+      <a href="#classificacao">Classificação</a>
+      <a href="#distribuicao">Distribuição</a>
+      <a href="#simbiose">Simbiose</a>
+      <a href="#usos">Usos</a>
+      <a href="#caatinga">Caatinga</a>
+      <a href="#curiosidades">Curiosidades</a>
+      <a href="#referencias">Referências</a>
+    </div>
+  </nav>
+</header>
+<main id="conteudo">
+<!-- INÍCIO -->
+<section id="inicio">
+  <div class="miolo">
+    <h1>Leguminosae</h1>
+  </div>
+</section>
+<section class="banda banda-hero" style="padding-top:2.5rem;padding-bottom:2.5rem">
+  <div class="foto"><img src="fotos/01-capa.png" alt="[descreva a foto de capa]" onerror="this.hidden=true"><span class="nome"></span></div>
+  <div class="miolo">
+    <div class="linha">
+      <p>As leguminosas estão entre as plantas mais importantes do planeta.</p>
+      <a class="botao" href="#familia">Conhecer a família</a>
+    </div>
+  </div>
+</section>
+<!-- A FAMÍLIA -->
+<section id="familia">
+  <div class="miolo duas">
+    <div>
+      <h2>Conheça a família</h2>
+      <p class="destaque" style="margin-top:2rem">Do feijão que chega à nossa mesa às árvores gigantes das florestas tropicais, as leguminosas reúnem plantas muito diferentes, conectadas por características botânicas e por uma extraordinária importância ecológica.</p>
+      <figure style="margin-top:2.5rem">
+        <div class="foto r2"><img src="fotos/02b-familia.png" alt="Sementes do Pau-brasil (<i>Paubrasilia echinata</i>)." onerror="this.hidden=true"><img src="fotos/02b-familia-2.png" alt="[descreva a foto 2]" data-legenda="Sementes do Pau-brasil (<i>Paubrasilia echinata</i>). Fotos: Miriam Prochnow e Wigold Schäffer" onerror="this.hidden=true"><img src="fotos/02b-familia-3.jpg" alt="[descreva a foto 3]" data-legenda="[Crédito da foto 3]" onerror="this.hidden=true"><span class="nome">fotos/02b-familia.jpg<br><small>mais fotos: 02b-familia-2.jpg, 02b-familia-3.jpg</small></span></div>
+        <figcaption>[Crédito: foto do autor, local, data]</figcaption>
+      </figure>
+    </div>
+    <div>
+      <figure>
+        <div class="foto"><img src="fotos/02-vagem.png" alt="<i>(Paubrasilia echinata</i>)" onerror="this.hidden=true"><img src="fotos/02-vagem-2.jpg" alt="[descreva a foto 2]" data-legenda="Fotos: Miriam Prochnow e Wigold Schäffer" onerror="this.hidden=true"><img src="fotos/02-vagem-3.jpg" alt="[descreva a foto 3]" data-legenda="[Crédito da foto 3]" onerror="this.hidden=true"><span class="nome">fotos/02-vagem.jpg<br><small>mais fotos: 02-vagem-2.jpg, 02-vagem-3.jpg</small></span></div>
+        <figcaption> (<i>Paubrasilia echinata</i>). Fotos: Miriam Prochnow e Wigold Schäffer</figcaption>
+      </figure>
+      <p style="margin-top:1.5rem">A família Leguminosae, também conhecida como Fabaceae, reúne ervas, arbustos, trepadeiras e árvores. Uma das características mais conhecidas é o fruto, geralmente chamado de vagem (legume).</p>
+      <p>Mas por que existem dois nomes para essa família? Leguminosae e Fabaceae são nomes científicos alternativos, ambos aceitos pela nomenclatura botânica. Leguminosae é uma denominação tradicional relacionada ao fruto característico do grupo; Fabaceae é formada a partir do gênero Faba. Portanto, quando encontramos esses dois nomes em livros e pesquisas, estamos falando da mesma família (LPWG, 2026).
+As leguminosas estão entre as maiores famílias de plantas com flores. A publicação do Legume Phylogeny Working Group, de 2026, considerava aproximadamente 807 gêneros e cerca de 22.837 espécies. Essa diversidade coloca a família entre as três maiores das angiospermas, ao lado de Asteraceae e Orchidaceae. Os números podem variar conforme as revisões taxonômicas e a descrição de novas espécies (LPWG, 2026).</p>
+    </div>
+  </div>
+</section>
+<section class="sem-topo">
+  <div class="miolo">
+    <div class="tres">
+      <div>
+        <div class="foto r2"><img src="fotos/03-fruto.jpg" alt="[descreva a foto do fruto]" onerror="this.hidden=true"><img src="fotos/03-fruto-2.jpg" alt="[descreva a foto 2]" data-legenda="[Crédito da foto 2]" onerror="this.hidden=true"><img src="fotos/03-fruto-3.jpg" alt="[descreva a foto 3]" data-legenda="[Crédito da foto 3]" onerror="this.hidden=true"><span class="nome">fotos/03-fruto.jpg<br><small>mais fotos: 03-fruto-2.jpg, 03-fruto-3.jpg</small></span></div>
+        <h3>O fruto</h3>
+        <p>A vagem é o fruto mais característico das leguminosas. Ela se desenvolve a partir de uma única estrutura reprodutiva da flor, chamada carpelo, e geralmente se abre por duas linhas de separação para liberar as sementes. É o que acontece com o feijão e a ervilha, por exemplo.
+Mas nem toda leguminosa produz uma vagem que se abre. Algumas apresentam frutos que permanecem fechados, outros são carnosos ou se dividem em pequenos segmentos. O jatobá (<i>Hymenaea courbaril</i> L.), por exemplo, produz frutos de casca rígida, com polpa farinácea ao redor das sementes. Essa variedade mostra que a família é muito mais diversa do que sua característica mais conhecida sugere (LPWG, 2026; Kew s.d.).</p>
+      </div>
+      <div>
+        <div class="foto r2"><img src="fotos/04-folha.jpg" alt="[descreva a foto da folha]" onerror="this.hidden=true"><img src="fotos/04-folha-2.jpg" alt="[descreva a foto 2]" data-legenda="[Crédito da foto 2]" onerror="this.hidden=true"><img src="fotos/04-folha-3.jpg" alt="[descreva a foto 3]" data-legenda="[Crédito da foto 3]" onerror="this.hidden=true"><span class="nome">fotos/04-folha.jpg<br><small>mais fotos: 04-folha-2.jpg, 04-folha-3.jpg</small></span></div>
+        <h3>A folha</h3>
+        <p>As folhas das leguminosas costumam ser compostas, formadas por pequenas unidades chamadas folíolos. Podem ser trifolioladas, como no feijão, pinadas, como em diversas árvores, ou bipinadas, quando os folíolos se organizam em pequenas ramificações.
+Algumas espécies apresentam movimentos foliares bastante curiosos. A dormideira (<i>Mimosa pudica</i>), por exemplo, fecha seus folíolos quando tocada, uma resposta rápida a estímulos mecânicos. Esses movimentos são possíveis graças a estruturas especializadas chamadas pulvinos, localizadas na base das folhas ou de seus segmentos (Kew; LPWG, 2026).</p>
+      </div>
+      <div>
+        <div class="foto r2"><img src="fotos/05-flor.jpg" alt="[descreva a foto da flor]" onerror="this.hidden=true"><img src="fotos/05-flor-2.jpg" alt="[descreva a foto 2]" data-legenda="[Crédito da foto 2]" onerror="this.hidden=true"><img src="fotos/05-flor-3.jpg" alt="[descreva a foto 3]" data-legenda="[Crédito da foto 3]" onerror="this.hidden=true"><img src="fotos/05-flor-4.jpg" alt="[descreva a foto 4]" data-legenda="[Crédito da foto 4]" onerror="this.hidden=true"><img src="fotos/05-flor-5.jpg" alt="[descreva a foto 5]" data-legenda="[Crédito da foto 5]" onerror="this.hidden=true"><span class="nome">fotos/05-flor.jpg<br><small>mais fotos: 05-flor-2.jpg a 05-flor-5.jpg</small></span></div>
+        <h3>A flor</h3>
+        <p>As flores das leguminosas apresentam uma diversidade impressionante de formas e tamanhos. Em muitas espécies, possuem cinco pétalas, mas a disposição dessas pétalas pode variar bastante.
+Essa diversidade não é apenas ornamental. A organização das flores está relacionada à reprodução e às diferentes estratégias de atração e interação com animais polinizadores (LPWG, 2026)</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="banda banda-citacao">
+  <div class="foto"><img src="fotos/06-destaque.jpg" alt="[descreva a foto de fundo]" onerror="this.hidden=true"><span class="nome">fotos/06-destaque.jpg</span></div>
+  <div class="miolo"><p>A família reúne cerca de 807 gêneros e 22.837 espécies, o que a coloca como a terceira maior família de angiospermas, depois de Orchidaceae e Asteraceae.</p></div>
+</section>
+<!-- FLORES -->
+<section id="flores">
+  <div class="miolo">
+    <h2 style="margin-bottom:3rem"> Os diferentes padrões florais</h2>
+    <div role="tablist" aria-label="Tipos de flor em Leguminosae">
+      <button role="tab" id="t1" aria-selected="true" aria-controls="p1">Papilionada</button>
+      <button role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Mimosoide</button>
+      <button role="tab" id="t3" aria-selected="false" aria-controls="p3" tabindex="-1">Caesalpinioide</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="duas">
+        <div>
+          <p>As flores papilionadas possuem cinco pétalas organizadas em três partes: uma maior, chamada estandarte, duas laterais, chamadas alas, e duas inferiores, geralmente unidas, que formam a quilha. Essa estrutura envolve e protege os órgãos reprodutivos.
+A flor geralmente apresenta dez estames, que podem estar organizados em dois conjuntos: nove unidos e um separado, ou todos unidos.</p>
+          <p>Um exemplo é o feijão-comum (<i>Phaseolus vulgaris</i>), cultivado em hortas e lavouras. Outro é o mulungu (<i>Erythrina velutina</i>), árvore nativa do Nordeste, facilmente reconhecida pelas flores vermelhas e encontrada em diferentes ambientes da Caatinga (Kew, POWO, s.d.; Embrapa Semiárido, 2023).</p>
+        </div>
+        <figure>
+          <div class="foto"><img src="fotos/07-flor-papilionada.jpg" alt="[descreva a flor papilionada]" onerror="this.hidden=true"><img src="fotos/07-flor-papilionada-2.jpg" alt="[descreva a foto 2]" data-legenda="Fotografia: Mauricio Mercadante. Creative Commons" onerror="this.hidden=true"><img src="fotos/07-flor-papilionada-3.jpg" alt="[descreva a foto 3]" data-legenda="Fotografia: Earthone.io" onerror="this.hidden=true"><img src="fotos/07-flor-papilionada-4.jpg" alt="[descreva a foto 4]" data-legenda="Fotografia: LiaC. Creative Commons Attribution-Share Alike 3.0" onerror="this.hidden=true"><img src="fotos/07-flor-papilionada-5.jpg" alt="[descreva a foto 5]" data-legenda="" onerror="this.hidden=true"><span class="nome">fotos/07-flor-papilionada.jpg</span></div>
+          <figcaption></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="duas">
+        <div>
+          <p>As flores mimosoides geralmente são pequenas e apresentam simetria radial, ou seja, podem ser divididas em partes semelhantes a partir de diferentes planos. Muitas vezes, aparecem agrupadas em inflorescências que lembram pequenas esferas ou espigas.
+O que mais chama a atenção são os estames, frequentemente numerosos, alongados e coloridos. Eles se projetam para fora das flores e formam estruturas semelhantes a pequenos pompons.</p>
+          <p>A dormideira (<i>Mimosa pudica</i>) e o ingá (<i>Inga edulis</i>) são exemplos desse padrão. O ingá pode ser encontrado em matas, margens de rios e áreas cultivadas, enquanto a dormideira aparece em terrenos abertos e locais perturbados. Na classificação atual, essas plantas pertencem à Caesalpinioideae, dentro do grupo informal chamado clado mimosoide (LPWG, 2026; Flora de Espírito Santo: Inga, 2021).</p>
+        </div>
+        <figure>
+          <div class="foto"><img src="fotos/08-flor-mimosoide.jpg" alt="[descreva a flor mimosoide]" onerror="this.hidden=true"><img src="fotos/08-flor-mimosoide-2.jpg" alt="[descreva a foto 2]" data-legenda="" onerror="this.hidden=true"><img src="fotos/08-flor-mimosoide-3.jpg" alt="[descreva a foto 3]" data-legenda="" onerror="this.hidden=true"><img src="fotos/08-flor-mimosoide-4.jpg" alt="[descreva a foto 4]" data-legenda="" onerror="this.hidden=true"><img src="fotos/08-flor-mimosoide-5.jpg" alt="[descreva a foto 5]" data-legenda="" onerror="this.hidden=true"><span class="nome">fotos/08-flor-mimosoide.jpg</span></div>
+          <figcaption></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <div class="duas">
+        <div>
+          <p>As flores caesalpinioides apresentam uma organização mais variável. Em geral, possuem cinco pétalas livres e podem apresentar simetria bilateral ou radial. Uma característica tradicionalmente utilizada para diferenciá-las das papilionadas é a posição da pétala superior, que fica mais interna em relação às pétalas laterais quando a flor ainda está em desenvolvimento.
+Os estames geralmente são livres, mas a quantidade e a disposição variam entre os gêneros.</p>
+          <p>Um exemplo bastante conhecido é o flamboyant (<i>Delonix regia</i>), árvore originária de Madagascar, muito utilizada na arborização de cidades tropicais por sua floração vermelho-alaranjada. Outro exemplo brasileiro é a catingueira (<i>Cenostigma pyramidale</i>), típica da Caatinga (LPWG, 2026; Kew, POWO, s.d.).</p>
+        </div>
+        <figure>
+          <div class="foto"><img src="fotos/09-flor-caesalpinioide.jpg" alt="[descreva a flor caesalpinioide]" onerror="this.hidden=true"><img src="fotos/09-flor-caesalpinioide-2.jpg" alt="[descreva a foto 2]" data-legenda="" onerror="this.hidden=true"><img src="fotos/09-flor-caesalpinioide-3.jpg" alt="[descreva a foto 3]" data-legenda="" onerror="this.hidden=true"><img src="fotos/09-flor-caesalpinioide-4.jpg" alt="[descreva a foto 4]" data-legenda="" onerror="this.hidden=true"><img src="fotos/09-flor-caesalpinioide-5.jpg" alt="[descreva a foto 5]" data-legenda="" onerror="this.hidden=true"><span class="nome">fotos/09-flor-caesalpinioide.jpg</span></div>
+          <figcaption></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- CLASSIFICAÇÃO -->
+<section id="classificacao" style="padding-top:0">
+  <div class="miolo">
+    <div class="cabeca cabeca-larga">
+      <h2>Classificação e filogenia</h2>
+      <p>As leguminosas pertencem à ordem Fabales, dentro do grande grupo das eudicotiledôneas, mais especificamente das rosídeas. </p>
+      <p>Mas como os cientistas descobrem quais plantas são mais aparentadas?</p>
+      <p>É aí que entra a filogenia: uma representação das relações de parentesco evolutivo entre os organismos. Por meio da comparação de características morfológicas e, principalmente, de informações do DNA, os pesquisadores constroem árvores evolutivas que ajudam a compreender a história e a diversificação das plantas.</p>
+      <p>No caso das leguminosas, esses estudos permitiram identificar grupos que compartilham ancestrais comuns e revisar classificações que antes eram baseadas principalmente na aparência das flores (LPWG, 2017).</p>
+    </div>
+    <div class="caixas">
+      <div class="caixa">
+        <h3>Subfamílias reconhecidas hoje</h3>
+        <p>Em 2017, o LPWG propôs uma classificação que reconhece seis subfamílias. A proposta foi baseada em análises filogenéticas que incluíram milhares de espécies e centenas de gêneros.
+Conheça os grupos:
+<p>1. Caesalpinioideae: reúne árvores, arbustos e ervas de regiões tropicais e temperadas. Inclui gêneros como Senna, Mimosa, Inga e Delonix. Também abriga o antigo grupo Mimosoideae.</p>
+<p>2. Cercidoideae: inclui plantas como as patas-de-vaca (<i>Erythrina velutina</i>) e árvores do gênero Cercis. Algumas apresentam folhas simples com uma divisão característica no ápice.</p>
+<p>3. Detarioideae: reúne principalmente árvores tropicais, como os jatobás (<i>Hymenaea courbaril</i> L.) e as copaíbas (<i>Copaifera</i> spp.).</p>
+<p>4. Dialioideae: formada por árvores e arbustos de distribuição predominantemente tropical, com representantes como Dialium.</p>
+<p>5. Duparquetioideae: é a menor subfamília, representada por apenas uma espécie, <i>Duparquetia orchidacea</i>, nativa da África tropical.</p>
+<p>6. Papilionoideae: é a maior subfamília, com espécies como feijão, soja, ervilha, amendoim e mulungu. Muitas de suas flores apresentam o padrão papilionado.</p></h3>
+      </div>
+      <div class="caixa">
+        <h3>O que mudou na classificação</h3>
+        <p>Durante muito tempo, as leguminosas foram tradicionalmente divididas em três subfamílias: Caesalpinioideae, Mimosoideae e Papilionoideae, também chamada de Faboideae.
+Essa divisão considerava principalmente características das flores, como a simetria e a organização das pétalas. Entretanto, com o avanço das pesquisas genéticas, os cientistas perceberam que a antiga Caesalpinioideae reunia grupos que não compartilhavam exclusivamente um mesmo ancestral comum.
+A revisão de 2017 reconheceu seis linhagens principais. A antiga Mimosoideae passou a integrar Caesalpinioideae, como um grupo chamado clado mimosoide. Além disso, grupos que anteriormente estavam dentro de Caesalpinioideae passaram a ser reconhecidos como subfamílias independentes: Cercidoideae, Detarioideae, Dialioideae e Duparquetioideae.
+A mudança permitiu que a classificação representasse melhor a história evolutiva da família. (LPWG, 2017).</p>
+      </div>
+    </div>
+    <figure style="margin-top:1rem">
+      <div class="foto r3"><img class="contem" src="fotos/10-filogenia.jpg" alt="Árvore filogenética simplificada das seis subfamílias de Leguminosae. Papilionoideae e Caesalpinioideae são grupos-irmãos e, com Dialioideae, formam um clado. Cercidoideae, Detarioideae e Duparquetioideae saem da base em politomia." onerror="this.hidden=true"><span class="nome">fotos/10-filogenia.svg</span></div>
+      <figcaption>Esquema simplificado das seis subfamílias, baseado em LPWG (2017); gêneros e espécies conforme o mesmo trabalho.</figcaption>
+    </figure>
+  </div>
+</section>
+<!-- DISTRIBUIÇÃO -->
+<section id="distribuicao" style="padding-top:0">
+  <div class="miolo">
+    <div class="cabeca cabeca-larga">
+      <h2>Onde vivem</h2>
+      <p>As leguminosas apresentam distribuição praticamente mundial, ocorrendo em ambientes tropicais, subtropicais e temperados. Podem ser encontradas em florestas úmidas, campos, savanas, desertos e regiões de clima sazonalmente seco.</p>
+      <p>Essa capacidade de ocupar ambientes tão diferentes está relacionada à grande diversidade de formas de crescimento, estratégias reprodutivas, mecanismos de dispersão e adaptações às condições ambientais. Em determinadas linhagens, a associação com bactérias fixadoras de nitrogênio também favorece o desenvolvimento em solos com baixa disponibilidade desse nutriente. É importante lembrar, porém, que nem todas as espécies apresentam essa associação (Lewis et al., 2005; LPWG, 2017).</p>
+      <p>No Brasil, a família ocupa uma posição de destaque. Segundo o levantamento Brazilian Flora 2020, publicado pelo Brazil Flora Group em 2022, foram registradas 3.033 espécies nativas de Fabaceae, das quais 1.576 eram endêmicas do país. Esses números colocaram a família na primeira posição em riqueza de espécies entre as angiospermas brasileiras naquele levantamento.</p>
+      <p>A base Flora e Funga do Brasil continua sendo atualizada; portanto, os valores de 2020 são uma referência científica consolidada, não uma contagem definitiva para 2026 (Brazil Flora Group, 2022).</p>
+    </div>
+    <div class="duas" style="margin-bottom:3rem">
+      <figure>
+        <div id="mapa-mundo" class="mapa" role="region" aria-label="Mapa mundial de registros de Fabaceae"></div>
+        <figcaption>Registros de Fabaceae no mundo. Dados: GBIF.org, acesso em 20/11/2026. Cada hexágono agrupa registros de ocorrência de Fabaceae. As cores mais quentes (do amarelo ao vermelho) indicam mais registros. A família aparece em praticamente todos os continentes, exceto a Antártida, o que combina com a sua distribuição mundial. Lembre: mais pontos podem significar mais coletas, não mais plantas.</figcaption>
+      </figure>
+      <figure>
+        <div id="mapa-brasil" class="mapa" role="region" aria-label="Mapa do Brasil com registros de Fabaceae"></div>
+        <figcaption>Registros de Fabaceae no Brasil. Dados: GBIF.org, acesso em 20/11/2026. O mapa mostra os registros de Fabaceae em território brasileiro, e a família está presente em todos os biomas do país. Regiões extensas e de difícil acesso, como partes da Amazônia, costumam ter menos registros por terem sido menos visitadas por coletores.</figcaption>
+      </figure>
+    </div>
+    <div class="tres">
+      <div>
+        <div class="foto r1"><img src="fotos/11-bioma-1.jpg" alt="[descreva o bioma]" onerror="this.hidden=true"><span class="nome">fotos/11-bioma-1.jpg</span></div>
+        <h3>Amazônia</h3>
+        <p>Na Amazônia, as leguminosas participam da composição de florestas com árvores de grande porte. Entre os exemplos estão o angelim-vermelho (<i>Dinizia excelsa</i>), o jatobá (<i>Hymenaea courbaril</i> L.) e o cumaru (<i>Dipteryx odorata</i>).
+Além de comporem a estrutura da floresta, essas plantas oferecem recursos alimentares para animais e contribuem para a dinâmica dos ecossistemas. O jatobá, por exemplo, produz frutos com polpa farinácea comestível, enquanto diferentes espécies de árvores da família são importantes fontes de madeira e produtos não madeireiros (Embrapa.).</p>
+      </div>
+      <div>
+        <div class="foto r1"><img src="fotos/12-bioma-2.jpg" alt="[descreva o bioma]" onerror="this.hidden=true"><span class="nome">fotos/12-bioma-2.jpg</span></div>
+        <h3>Cerrado</h3>
+        <p>No Cerrado, as leguminosas estão presentes em diferentes formações vegetais, desde campos até áreas de vegetação mais densa. Algumas espécies conhecidas são o baru (<i>Dipteryx alata</i>), o barbatimão (<i>Stryphnodendron adstringens</i>) e o jatobá-do-cerrado (<i>Hymenaea stigonocarpa</i>).
+O baru merece destaque por suas sementes comestíveis, conhecidas como castanha-de-baru, que apresentam importância alimentar e econômica para comunidades e produtores da região. O barbatimão, por sua vez, é conhecido pela riqueza de taninos em sua casca (Agra et al., 2018).</p>
+      </div>
+      <div>
+        <div class="foto r1"><img src="fotos/13-bioma-3.jpg" alt="[descreva o bioma]" onerror="this.hidden=true"><span class="nome">fotos/13-bioma-3.jpg</span></div>
+        <h3>Mata Atlântica</h3>
+        <p>Na Mata Atlântica, a família também apresenta grande diversidade. Entre suas representantes estão o pau-brasil (<i>Paubrasilia echinata</i>), o jacarandá-da-Bahia (<i>Dalbergia nigra</i>) e diferentes espécies de ingá (Inga).
+O pau-brasil tem importância histórica pela madeira e pelo pigmento vermelho utilizado na produção de corantes. Já o jacarandá-da-Bahia é conhecido pela madeira valorizada na fabricação de móveis e instrumentos musicais. Ambas as espécies exigem atenção especial quanto à conservação, especialmente em razão da exploração histórica e da perda de habitat (Kew, POWO, s.d.)</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- SIMBIOSE -->
+<section id="simbiose" class="etapas">
+  <div class="miolo intro">
+    <div class="cabeca" style="margin-bottom:0">
+      <h2>A parceria com as bactérias</h2>
+      <p>Debaixo da terra acontece uma das relações mais interessantes da família: a associação entre determinadas leguminosas e bactérias conhecidas como rizóbios.
+Esses microrganismos vivem no solo e podem estabelecer uma relação de cooperação com as raízes das plantas, formando pequenas estruturas chamadas nódulos. Dentro delas, as bactérias realizam a fixação biológica do nitrogênio, transformando o nitrogênio atmosférico (N₂), que a planta não consegue utilizar diretamente, em amônia, que pode ser incorporada ao metabolismo vegetal.
+Essa parceria beneficia os dois organismos: a planta recebe compostos nitrogenados e as bactérias encontram abrigo e recebem substâncias orgânicas produzidas pela fotossíntese. Para o ambiente e a agricultura, o processo representa uma importante entrada natural de nitrogênio nos ecossistemas e pode reduzir a necessidade de fertilizantes nitrogenados (Oldroyd; Downie, 2008).</p>
+    </div>
+  </div>
+  <div class="miolo"><div class="etapa-linha"><span>Etapa 1:</span><span>Comunicação e reconhecimento</span></div></div>
+  <div class="banda banda-etapa">
+    <div class="miolo etapa-grade">
+      <p>Tudo começa com uma conversa química. As raízes liberam substâncias no solo, entre elas flavonoides, que podem ser reconhecidos por bactérias compatíveis. Em resposta, essas bactérias produzem moléculas chamadas fatores Nod, que desencadeiam alterações nas células da raiz.
+
+Uma dessas alterações é o encurvamento dos pelos radiculares, estruturas muito pequenas que ajudam na absorção de água e nutrientes. Esse processo favorece a entrada das bactérias e o início da infecção (Oldroyd; Downie, 2008).</p>
+      <img class="esquema" src="fotos/14-simbiose-1.svg" alt="Esquema: a raiz libera flavonoides no solo e os rizóbios respondem com fatores Nod.">
+    </div>
+  </div>
+  <div class="miolo"><div class="etapa-linha"><span>Etapa 2:</span><span>Formação do nódulo</span></div></div>
+  <div class="banda banda-etapa">
+    <div class="miolo etapa-grade">
+      <p>Depois do reconhecimento, a planta inicia uma série de mudanças. As bactérias avançam por uma estrutura chamada cordão de infecção, enquanto células internas da raiz começam a se dividir.
+
+Essa multiplicação celular dá origem ao nódulo, uma estrutura especializada que abriga as bactérias. Dentro dele, elas passam por transformações e assumem a forma funcional de bacteroides, responsáveis pela fixação do nitrogênio (Oldroyd; Downie, 2008).</p>
+      <img class="esquema" src="fotos/15-simbiose-2.svg" alt="Esquema: o pelo radicular se enrola, as bactérias entram por um cordão de infecção e células da raiz se dividem, iniciando o nódulo.">
+    </div>
+  </div>
+  <div class="miolo"><div class="etapa-linha"><span>Etapa 3:</span><span>Fixação do nitrogênio e troca de benefícios</span></div></div>
+  <div class="banda banda-etapa">
+    <div class="miolo etapa-grade">
+      <p>Com o nódulo formado, começa a etapa de fixação do nitrogênio. As bactérias utilizam uma enzima chamada nitrogenase para transformar o nitrogênio atmosférico em amônia.
+
+Mas existe um desafio: a nitrogenase é muito sensível ao oxigênio. Por isso, o nódulo apresenta mecanismos que controlam a disponibilidade desse gás. Uma das moléculas envolvidas é a leg-hemoglobina, que ajuda a regular o oxigênio dentro da estrutura.
+
+Enquanto as bactérias fornecem compostos nitrogenados, a planta oferece carboidratos e outras substâncias orgânicas produzidas pela fotossíntese. É uma parceria em que os dois organismos se beneficiam (Oldroyd; Downie, 2008; revisão sobre fixação simbiótica, 2025).
+
+Vale lembrar que essa associação não ocorre em todas as leguminosas. Algumas espécies não formam nódulos com rizóbios, e a capacidade de nodulação varia entre os diferentes grupos da família.
+
+Um exemplo de sua importância agrícola é a soja (Glycine max). No Brasil, a associação com bactérias do gênero Bradyrhizobium permite que grande parte da necessidade de nitrogênio da cultura seja atendida pela fixação biológica, reduzindo a dependência de fertilizantes nitrogenados (Hungria; Campo; Mendes, 2007).</p>
+      <img class="esquema" src="fotos/16-simbiose-3.svg" alt="Esquema: no nódulo ativo, bactérias convertem N2 em amônia para a planta, que fornece açúcares em troca.">
+    </div>
+  </div>
+</section>
+<!-- USOS -->
+<section id="usos">
+  <div class="miolo">
+    <div class="cabeca" style="margin-bottom:0">
+      <h2>Importância econômica</h2>
+      <p>As leguminosas não são importantes apenas para os ecossistemas. Elas também estão presentes na alimentação, na agricultura, na indústria madeireira, na produção de substâncias naturais e no paisagismo. Sua diversidade permite que diferentes espécies sejam aproveitadas de maneiras muito distintas.</p>
+    </div>
+    <div class="topicos">
+      <div><h3>Alimento</h3><p>Feijão, soja, ervilha, lentilha, grão-de-bico e amendoim são alguns dos alimentos mais conhecidos dessa família.</p>
+        <p>Entre as principais espécies estão:</p>
+        <p>Feijão-comum (<i>Phaseolus vulgaris</i>), Soja (<i>Glycine max</i>), Feijão-caupi (<i>Vigna unguiculata</i>), Amendoim (<i>Arachis hypogaea</i>), Lentilha (<i>Lens culinaris</i>) e grão-de-bico (<i>Cicer arietinum</i>), Baru (<i>Dipteryx alata</i>): espécie nativa do Cerrado, cujas sementes são consumidas e comercializadas.</p>
+        <p>As sementes de muitas leguminosas apresentam elevado teor proteico, contribuindo para a alimentação de populações em diferentes partes do mundo (Graham; Vance, 2003).</p></div>
+      <div><h3>Madeira</h3><p>Algumas leguminosas produzem madeiras valorizadas pela resistência, durabilidade e características estéticas.</p>
+        <p>O jacarandá-da-Bahia (<i>Dalbergia nigra</i>) é conhecido pela madeira utilizada em móveis e instrumentos musicais. O jatobá (<i>Hymenaea courbaril</i> L.) apresenta madeira resistente, empregada na construção civil e na marcenaria, assim como o angelim-vermelho (<i>Dinizia excelsa</i>).</p>
+        <p>Várias dessas espécies têm exploração restrita por risco de extinção. como o jacarandá-da-Bahia, que está associada a problemas históricos de conservação.</p></div>
+      <div><h3>Medicina e química</h3><p>As leguminosas também produzem substâncias químicas de interesse medicinal, industrial e farmacêutico.</p>
+        <p>A copaíba (<i>Copaifera</i> spp.), por exemplo, produz um óleo-resina extraído do tronco, conhecido popularmente como óleo de copaíba. Sua composição inclui diferentes terpenos, entre eles diterpenos e sesquiterpenos, investigados por suas atividades biológicas e aplicações farmacêuticas e cosméticas (Veiga Junior; Pinto, 2002).</p>
+        <p>Outra espécie de destaque é o barbatimão (<i>Stryphnodendron adstringens</i>), cuja casca é rica em taninos, substâncias vegetais estudadas por suas propriedades adstringentes, antioxidantes e relacionadas à cicatrização, embora isso não signifique que qualquer preparação caseira tenha eficácia ou segurança comprovadas (Agra et al., 2018).</p>
+        <p>A umburana-de-cheiro (<i>Amburana cearensis</i>) é conhecida na medicina popular do Nordeste.</p></div>
+      <div><h3>Solo e adubação</h3><p>A capacidade de algumas leguminosas de estabelecer associações com bactérias fixadoras de nitrogênio torna essas plantas importantes para a agricultura sustentável.</p>
+        <p>Espécies como a crotalária (<i>Crotalaria juncea</i>), o feijão-de-porco (<i>Canavalia ensiformis</i>) e o guandu (<i>Cajanus cajan</i>) são utilizadas na adubação verde e na cobertura do solo.</p>
+        <p>Essas plantas produzem biomassa que pode ser incorporada ao solo ou mantida sobre sua superfície, contribuindo para a ciclagem de nutrientes, proteção contra erosão e aumento da matéria orgânica. Dependendo da espécie e do manejo, também podem favorecer a estrutura do solo e reduzir a necessidade de fertilizantes nitrogenados (Alvarenga et al., 1995; Graham; Vance, 2003).</p></div>
+      <div><h3>Ornamentais</h3><p>A beleza das flores também tornou muitas leguminosas populares no paisagismo e na arborização urbana.</p>
+        <p>O flamboyant (<i>Delonix regia</i>) é conhecido pela copa ampla e pelas flores vermelho-alaranjadas. A pata-de-vaca (<i>Erythrina velutina</i> variegata) apresenta flores vistosas e folhas que lembram o formato de um casco. O mulungu (<i>Erythrina velutina</i>) chama atenção pelas flores vermelhas, enquanto a tipuana (<i>Tipuana tipu</i>) é utilizada na arborização de ruas e parques.</p>
+        <p>Além de embelezarem os espaços, essas árvores podem oferecer sombra e recursos florais para diferentes animais, contribuindo para a biodiversidade urbana.</p></div>
+    </div>
+  </div>
+</section>
+<!-- CAATINGA -->
+<section id="caatinga" style="padding-top:0">
+  <div class="miolo">
+    <div class="cabeca cabeca-larga">
+      <h2>Leguminosas do semiárido baiano</h2>
+      <p>Na Caatinga, as leguminosas ocupam um lugar de destaque. O bioma apresenta uma vegetação adaptada a períodos prolongados de estiagem, e essa família reúne muitas das espécies que compõem suas paisagens.</p>
+      <p>Durante a estação seca, diversas plantas perdem suas folhas, reduzindo a perda de água pela transpiração. Outras apresentam folhas pequenas, sistemas subterrâneos de armazenamento e mecanismos de dormência das sementes, que favorecem a germinação quando as condições ambientais se tornam adequadas.</p>
+      <p>Essas estratégias variam entre as espécies e permitem que as leguminosas ocupem diferentes ambientes da Caatinga, desde áreas abertas até formações florestais mais densas.</p>
+      <p>Sua importância também ultrapassa os limites ecológicos, com muitas espécies utilizadas pelas comunidades locais. Na região, portanto, as leguminosas fazem parte tanto da biodiversidade quanto da história e das atividades econômicas das populações (Queiroz, 2009; Cardoso; Queiroz, 2007).</p>
+      <p>A região de Tucano, na Bahia, por exemplo, foi objeto de um levantamento botânico que registrou 74 espécies de Leguminosae distribuídas em 41 gêneros, demonstrando a expressiva diversidade da família no semiárido baiano (Cardoso; Queiroz, 2007).</p>
+    </div>
+    <figure style="margin-bottom:3rem">
+      <div id="mapa-local" class="mapa mapa-largo" role="region" aria-label="Mapa de Feira de Santana e região com os pontos fotografados"></div>
+      <figcaption>Pontos onde as espécies foram fotografadas. Clique no mapa para ver coordenadas. Dados dos registros: GBIF.org, acesso em 20/11/2026. Feira de Santana fica em uma área de transição entre a Mata Atlântica e a Caatinga, o que ajuda a explicar a variedade de leguminosas da região. A camada de hexágonos, que pode ser ligada ou desligada no ícone do mapa, mostra onde já existem registros de Fabaceae no GBIF e permite comparar com os pontos observados.</figcaption>
+    </figure>
+    <div class="tres">
+      <div>
+        <div class="foto r2"><img src="fotos/17-especie-1.jpg" alt="[descreva a planta]" onerror="this.hidden=true"><span class="nome">fotos/17-especie-1.jpg</span></div>
+        <h3> Catingueira <span class="nota"> (<i>Cenostigma pyramidale</i>) </span></h3>
+        <p> A catingueira é uma árvore nativa e endêmica da Caatinga, encontrada em diferentes estados do Nordeste, incluindo a Bahia. Apresenta flores amarelas e é uma das espécies características da vegetação do semiárido.
+É utilizada tradicionalmente como fonte de lenha, madeira e forragem. Também possui registros de uso medicinal popular, embora essas aplicações devam ser diferenciadas de tratamentos com eficácia clínica comprovada.
+Seu reconhecimento é importante para a conservação da vegetação nativa e para a valorização dos recursos vegetais utilizados pelas comunidades do semiárido (Kiill; Dantas, 2023; Queiroz, 2009). </p>
+      </div>
+      <div>
+        <div class="foto r2"><img src="fotos/18-especie-2.jpg" alt="[descreva a planta]" onerror="this.hidden=true"><span class="nome">fotos/18-especie-2.jpg</span></div>
+        <h3> Jurema-preta  <span class="nota">(<i>Mimosa tenuiflora</i>)</span></h3>
+        <p> A jurema-preta é um arbusto ou pequena árvore muito conhecida na Caatinga. Suas folhas são bipinadas e suas pequenas flores esbranquiçadas aparecem agrupadas em espigas.
+É uma espécie importante na recuperação de áreas degradadas, por sua capacidade de colonizar ambientes perturbados. Também apresenta usos econômicos e tradicionais: sua madeira é empregada na produção de estacas, lenha e carvão, enquanto suas flores oferecem recursos para abelhas. As folhas também podem ser utilizadas como forragem para animais, especialmente caprinos e bovinos.
+Sua casca apresenta compostos como taninos e é utilizada tradicionalmente em diferentes preparações. Entretanto, a presença de substâncias bioativas não significa que todas as aplicações populares tenham eficácia e segurança estabelecidas (Embrapa, Semiárido brasileiro: pesquisa, desenvolvimento e inovação; Queiroz, 2009) </p>
+      </div>
+      <div>
+        <div class="foto r2"><img src="fotos/19-especie-3.jpg" alt="[descreva a planta]" onerror="this.hidden=true"><span class="nome">fotos/19-especie-3.jpg</span></div>
+        <h3> Umburana-de-cheiro <span class="nota"> (<i>Amburana cearensis</i>) </span></h3>
+        <p> A umburana-de-cheiro, também conhecida como cumaru, é uma árvore nativa encontrada na Caatinga e em outros ambientes brasileiros. Possui flores pequenas e aromáticas, folhas compostas e sementes que apresentam compostos de interesse químico.
+Sua madeira é utilizada na fabricação de móveis, portas e outros produtos de marcenaria. A casca e as sementes também fazem parte de preparações tradicionais da medicina popular, especialmente na forma de xaropes e lambedores.
+A espécie possui importância ecológica e econômica, mas enfrenta pressões relacionadas à exploração de suas populações naturais. Um detalhe interessante é que estudos sobre sua biologia registraram que suas raízes não estabelecem associação simbiótica com bactérias do gênero Rhizobium, mostrando que nem todas as leguminosas participam da conhecida parceria de fixação de nitrogênio (Araujo; Dantas, 2018). </p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- CURIOSIDADES -->
+<section id="curiosidades" style="padding-top:0">
+  <div class="miolo duas">
+    <h2>Curiosidades</h2>
+    <div>
+      <details open>
+        <summary>1. De onde vem o nome do Brasil?</summary>
+        <p>De uma leguminosa. O pau-brasil (<i>Paubrasilia echinata</i>) tem o miolo avermelhado, cor de brasa, e fornecia um corante muito valorizado na Europa. O comércio dessa madeira foi tão intenso que a terra passou a ser chamada de "Terra do Brasil". Hoje a espécie é rara na natureza e está ameaçada de extinção.</p>
+      </details>
+      <details>
+        <summary>2. Por que a dormideira fecha as folhas quando é tocada?</summary>
+        <p>Na base das folhas e dos folíolos da dormideira (Mimosa pudica) ficam estruturas chamadas pulvinos. Ao toque, sinais elétricos fazem íons e água saírem das células dos pulvinos, que perdem pressão e dobram a folha em poucos segundos. Esse movimento provavelmente ajuda a afastar herbívoros, e a folha volta a abrir depois de alguns minutos.</p>
+      </details>
+      <details>
+        <summary>3. O amendoim realmente cresce debaixo da terra?</summary>
+        <p>Sim, e ele também é uma leguminosa. A flor do amendoim (Arachis hypogaea) fica acima do solo, mas, depois da polinização, o pedúnculo dela se alonga e enterra o ovário. É debaixo da terra que a vagem se desenvolve, e as sementes que comemos ficam dentro dela.</p>
+      </details>
+      <details>
+        <summary>4. Que relação as ervilhas têm com a genética?</summary>
+        <p>As ervilhas (Pisum sativum) foram as plantas usadas por Gregor Mendel, no século XIX, nos cruzamentos que revelaram as bases da hereditariedade. Características fáceis de observar, como a cor e a forma das sementes, permitiram a ele acompanhar como elas passavam de uma geração para outra.</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+<!-- REFERÊNCIAS -->
+<footer id="referencias" class="fim">
+  <section>
+    <div class="miolo duas">
+      </div>
+    </div>
+    <div class="miolo">
+      <div class="rodape">
+        <p style="max-width:none">Site elaborado por CAMILLA SANTOS F. DE LIMA · SISTEMÁTICA DE FANERÓGAMAS · CIÊNCIAS BIOLÓGICAS NA UNIVERSIDADE ESTADUAL DE FEIRA DE SANTANA · 2026 · <a href="#inicio">Voltar ao topo</a></p>
+      </div>
+    </div>
+  </section>
+</footer>
+<script>
+// Abas acessíveis (clique e setas do teclado)
+(function(){
+  var abas = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  function ativar(alvo){
+    abas.forEach(function(a){
+      var ativa = a === alvo;
+      a.setAttribute('aria-selected', ativa);
+      a.tabIndex = ativa ? 0 : -1;
+      document.getElementById(a.getAttribute('aria-controls')).hidden = !ativa;
+    });
+    alvo.focus();
+  }
+  abas.forEach(function(a, i){
+    a.addEventListener('click', function(){ ativar(a); });
+    a.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight') ativar(abas[(i+1) % abas.length]);
+      if(e.key === 'ArrowLeft') ativar(abas[(i-1+abas.length) % abas.length]);
+    });
+  });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+// MAPAS (Leaflet + GBIF). Precisam de internet.
+(function(){
+  var caixas = document.querySelectorAll('.mapa');
+  var msg = 'Os mapas precisam de internet e não aparecem em algumas pré-visualizações. Abra o arquivo direto no navegador (Chrome, Edge ou Firefox) ou publique o site.';
+  function aviso(caixa){
+    if (caixa.querySelector('.mapa-aviso')) return;
+    var d = document.createElement('div');
+    d.className = 'mapa-aviso';
+    d.textContent = msg;
+    caixa.appendChild(d);
+  }
+  if (typeof L === 'undefined') {
+    Array.prototype.forEach.call(caixas, aviso);
+    return;
+  }
+  var credCarto = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>';
+  var credGbif = '© <a href="https://www.gbif.org">GBIF</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a>';
+  // Fundos (o ícone no canto superior direito de cada mapa troca entre eles)
+  function fundos(){
+    return {
+      'GBIF (original)': L.tileLayer('https://tile.gbif.org/3857/omt/{z}/{x}/{y}@1x.png?style=gbif-light', { tileSize: 512, zoomOffset: -1, maxZoom: 15, attribution: credGbif }),
+      'Limpo (sem nomes)': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 18, attribution: credCarto }),
+      'Com nomes': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 18, attribution: credCarto })
+    };
+  }
+  // Pontos do GBIF em hexágonos. Quanto MAIOR o hexPerTile, MENORES os hexágonos.
+  // 5386 = Fabaceae no GBIF. Para outro grupo, troque o número do taxonKey.
+  function dados(extra, hexPerTile){
+    var url = 'https://api.gbif.org/v2/map/occurrence/density/{z}/{x}/{y}@1x.png?srs=EPSG:3857&style=classic-noborder.poly&bin=hex&hexPerTile=' + hexPerTile + '&taxonKey=5386' + (extra || '');
+    return L.tileLayer(url, { tileSize: 512, zoomOffset: -1, maxZoom: 15, opacity: 0.75,
+      attribution: 'Dados: <a href="https://www.gbif.org">GBIF.org</a>' });
+  }
+  // opc: { centro, zoom } ou { limites }, zoomMin, pais, hex
+  function criar(id, opc){
+    var m = L.map(id, { scrollWheelZoom: false, minZoom: opc.zoomMin, zoomSnap: 0.25 });
+    if (opc.limites) { m.fitBounds(opc.limites); } else { m.setView(opc.centro, opc.zoom); }
+    var bases = fundos();
+    Object.keys(bases).forEach(function(k){ bases[k].on('tileerror', function(){ aviso(m.getContainer()); }); });
+    bases['GBIF (original)'].addTo(m);
+    var camada = dados(opc.pais, opc.hex).addTo(m);
+    // Nomes dos lugares por cima dos hexágonos (desligue no ícone se ficar repetido)
+    m.createPane('rotulos');
+    m.getPane('rotulos').style.zIndex = 450;
+    m.getPane('rotulos').style.pointerEvents = 'none';
+    var nomes = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',
+      { subdomains: 'abcd', maxZoom: 18, pane: 'rotulos', attribution: credCarto }).addTo(m);
+    L.control.layers(bases, { 'Registros de Fabaceae (GBIF)': camada, 'Nomes dos lugares': nomes }).addTo(m);
+    return m;
+  }
+  criar('mapa-mundo',  { limites: [[-55, -170], [75, 175]], zoomMin: 0.75, hex: 60 });
+  criar('mapa-brasil', { limites: [[-34, -74], [6, -33]],   zoomMin: 3,    hex: 80, pais: '&country=BR' });
+  var local = criar('mapa-local', { centro: [-12.27, -38.97], zoom: 9, zoomMin: 5, hex: 80 });
+  // EDITE AQUI: uma linha por espécie fotografada.
+  // Para descobrir lat e lng, clique no mapa e copie os números do balão.
+  var pontos = [
+    { nome: 'Feira de Santana', nota: 'Ponto de referência', lat: -12.2664, lng: -38.9663 }
+    // , { nome: '[Nome popular] ([nome científico])', nota: 'Foto 17, local e data', lat: -12.30, lng: -38.95 }
+  ];
+  pontos.forEach(function(p){
+    L.circleMarker([p.lat, p.lng], { radius: 8, color: '#ffffff', weight: 2, fillColor: '#9c3d7a', fillOpacity: 1 })
+      .addTo(local)
+      .bindPopup('<strong>' + p.nome + '</strong><br>' + p.nota);
+  });
+  local.on('click', function(e){
+    L.popup().setLatLng(e.latlng)
+      .setContent('Coordenadas: ' + e.latlng.lat.toFixed(4) + ', ' + e.latlng.lng.toFixed(4))
+      .openOn(local);
+  });
+})();
+</script>
+<script>
+// GALERIA: caixas de foto com 2 ou mais imagens ganham setas, pontos e deslize suave
+(function(){
+  var suave = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function botao(classe, texto, rotulo){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = classe;
+    b.textContent = texto;
+    b.setAttribute('aria-label', rotulo);
+    return b;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.foto'), function(slot){
+    if (slot.closest('.banda')) return;
+    var todas = Array.prototype.slice.call(slot.querySelectorAll('img'));
+    if (todas.length < 2) return;
+    var fig = slot.closest('figure');
+    var leg = fig ? fig.querySelector('figcaption') : null;
+    var legPadrao = leg ? leg.textContent : '';
+
+    var barra = document.createElement('div');
+    barra.className = 'gal-barra';
+    barra.hidden = true;
+    var ant = botao('gal-seta', '‹', 'Foto anterior');
+    var prox = botao('gal-seta', '›', 'Próxima foto');
+    var pontos = document.createElement('div');
+    pontos.className = 'gal-pontos';
+    barra.appendChild(ant); barra.appendChild(pontos); barra.appendChild(prox);
+    slot.parentNode.insertBefore(barra, slot.nextSibling);
+    slot.classList.add('gal-js');
+    slot.setAttribute('tabindex', '0');
+    slot.setAttribute('role', 'group');
+    slot.setAttribute('aria-label', 'Galeria de fotos. Use as setas do teclado para trocar de foto.');
+
+    function validas(){ return todas.filter(function(i){ return !i.hidden; }); }
+    function indice(){ return Math.round(slot.scrollLeft / (slot.clientWidth || 1)); }
+    function irPara(n){ slot.scrollTo({ left: n * slot.clientWidth, behavior: suave ? 'smooth' : 'auto' }); }
+    function mover(d){
+      var n = validas().length;
+      if (n < 2) return;
+      irPara((indice() + d + n) % n);
+    }
+    function marcar(){
+      var v = validas();
+      if (!v.length) return;
+      var a = Math.min(indice(), v.length - 1);
+      Array.prototype.forEach.call(pontos.children, function(p, i){
+        if (i === a) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+      });
+      if (leg) leg.textContent = v[a].getAttribute('data-legenda') || legPadrao;
+    }
+    function construir(){
+      var n = validas().length;
+      barra.hidden = n < 2;
+      pontos.textContent = '';
+      for (var i = 0; i < n; i++) {
+        (function(k){
+          var p = botao('gal-ponto', '', 'Foto ' + (k + 1) + ' de ' + n);
+          p.addEventListener('click', function(){ irPara(k); });
+          pontos.appendChild(p);
+        })(i);
+      }
+      marcar();
+    }
+
+    ant.addEventListener('click', function(){ mover(-1); });
+    prox.addEventListener('click', function(){ mover(1); });
+    slot.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowLeft') { e.preventDefault(); mover(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); mover(1); }
+    });
+    var quadro = null;
+    slot.addEventListener('scroll', function(){
+      if (quadro) return;
+      quadro = requestAnimationFrame(function(){ quadro = null; marcar(); });
+    }, { passive: true });
+    todas.forEach(function(i){ i.addEventListener('error', construir); });
+    construir();
+  });
+})();
+</script>
+</body>
+</html>
+
